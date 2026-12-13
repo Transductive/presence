@@ -192,4 +192,4 @@ mutation; the application owns storage and atomic publication.
   exclude the caller's encoding cost.
 
 See [the source metadata](../resources/README.md) for the reference PDF's origin
-and checksum, and [the project README](../README.md) for usage and setup.
+and checksum, and [the project guide](project-guide.md#get-started) for usage and setup.
