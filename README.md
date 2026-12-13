@@ -8,4 +8,6 @@ Presence is a library by [Transductive](https://github.com/Transductive) for ans
 
 **Java 21 · Zero runtime dependencies · [MIT licensed](LICENSE)**
 
-[Documentation](https://transductive.github.io/presence/docs/) · [Open playground](https://transductive.github.io/presence/playground/) · [Project guide](docs/project-guide.md) · [Contributing](CONTRIBUTING.md)
+The [Presence site](https://transductive.github.io/presence/) hosts the [documentation](https://transductive.github.io/presence/docs/), [Java API reference](https://transductive.github.io/presence/api/), and an [interactive playground](https://transductive.github.io/presence/playground/) where you can run examples in your browser.
+
+[Project guide](docs/project-guide.md) · [Contributing](CONTRIBUTING.md)
