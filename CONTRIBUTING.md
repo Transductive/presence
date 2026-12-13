@@ -6,7 +6,7 @@ tests, and new membership structures all help move the project forward.
 ## Build and Test
 
 Use the JDK pinned in `mise.toml` and the committed Gradle wrapper. Follow the
-setup instructions in [README.md](README.md), then run the
+setup instructions in the [project guide](docs/project-guide.md#set-up-your-tools), then run the
 same clean build as CI on Windows, macOS, or Linux:
 
 ```sh
@@ -23,7 +23,7 @@ When changing GitHub Actions workflows, run `mise run ci:lint`. If you have
 Docker running Linux containers, `mise run ci:local` also runs the Ubuntu CI job
 against your working tree. Mise installs the pinned tooling on demand; Docker
 is optional for other development. See the
-[local CI guide](README.md#test-workflow-changes-locally) for setup and limitations.
+[local CI guide](docs/project-guide.md#test-workflow-changes-locally) for setup and limitations.
 
 To run one test method or pass another Gradle option:
 
