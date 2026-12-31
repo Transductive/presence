@@ -31,6 +31,7 @@ jobs:
       - name: Lint GitHub Actions workflows
         if: matrix.os == 'ubuntu-latest'
         run: mise run ci:lint
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Build all libraries and run unit tests
         run: mise run ci
 
@@ -45,6 +46,7 @@ jobs:
       - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
           version: 2026.11.6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Verify guides, all API references, and core playground assets
         run: mise run site:check
 
@@ -63,6 +65,7 @@ jobs:
       - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
           version: 2026.11.6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Verify the keyed integration against this Flink version
         shell: bash
         env:
