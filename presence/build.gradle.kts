@@ -34,9 +34,9 @@ dependencies {
     add(benchmark.implementationConfigurationName, "org.openjdk.jol:jol-core:0.17")
     add(benchmark.annotationProcessorConfigurationName, "org.openjdk.jmh:jmh-generator-annprocess:1.37")
     add(benchmark.runtimeOnlyConfigurationName, "tools.profiler:jfr-converter:4.6")
-    add(benchmark.implementationConfigurationName, "io.pebbletemplates:pebble:4.1.2")
+    add(benchmark.implementationConfigurationName, "io.pebbletemplates:pebble:4.2.2")
     add(benchmark.implementationConfigurationName, "com.google.code.gson:gson:2.15.0")
-    add(benchmark.runtimeOnlyConfigurationName, "org.slf4j:slf4j-nop:2.0.18")
+    add(benchmark.runtimeOnlyConfigurationName, "org.slf4j:slf4j-nop:2.0.20")
 }
 
 // Benchmark verification is explicit; regular build/check/ci run library tests only.
