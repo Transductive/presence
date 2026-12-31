@@ -56,8 +56,8 @@ dependencies {
     add(benchmark.annotationProcessorConfigurationName, "org.openjdk.jmh:jmh-generator-annprocess:1.37")
     add(benchmark.implementationConfigurationName, libs.otel.sdk.metrics)
     add(benchmark.implementationConfigurationName, libs.otel.sdk.testing)
-    add(benchmark.implementationConfigurationName, "io.pebbletemplates:pebble:4.1.2")
-    add(benchmark.runtimeOnlyConfigurationName, "org.slf4j:slf4j-nop:2.0.18")
+    add(benchmark.implementationConfigurationName, "io.pebbletemplates:pebble:4.2.2")
+    add(benchmark.runtimeOnlyConfigurationName, "org.slf4j:slf4j-nop:2.0.20")
 }
 
 tasks.jar {
