@@ -7,7 +7,8 @@ tests, and new membership structures all help move the project forward.
 
 Open a pull request against `main` for every change. Direct pushes are blocked.
 Resolve review conversations and keep your branch current. The `Build checks`
-job requires all three platforms, documentation and both Flink versions to pass.
+job requires all three platforms, documentation and both Flink versions on code changes.
+Documentation-only changes skip Gradle. Site changes still have to render successfully.
 [@MarquisC](https://github.com/MarquisC) reviews changes as the code owner.
 Only @MarquisC can override review or CI requirements on a pull request.
 Merges use squash.
@@ -77,9 +78,12 @@ and `io.transductive:presence-flink`; the optional telemetry module publishes as
 `io.transductive:presence-otel`. Do not give the coordinator the core module's
 name: dependency resolution can otherwise select the disabled root JAR.
 
-CI also runs `mise run site:check` in a separate documentation job on pull
-requests. It verifies the guides, all three API references, and the core-only playground.
-Pages repeats that check before publishing from `main`.
+For code changes, `mise run site:check` verifies guides, all three API references
+and the core-only playground. Pages publishes that same checked site from `main`.
+The site includes a ZIP of its public Javadoc and playground JARs keyed by
+their tracked inputs. Site-only changes run Zola and reuse the matching ZIP.
+If it is unavailable, run the Build workflow manually on `main` to regenerate
+it. A missing bundle blocks publication so API pages cannot silently disappear.
 
 Document public APIs with Javadoc, including null handling, probabilistic
 semantics, and thread-safety constraints. Compiler and Javadoc warnings fail the

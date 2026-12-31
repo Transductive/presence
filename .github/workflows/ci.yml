@@ -5,6 +5,7 @@ on:
     branches: [main]
     tags: ['**']
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: build-${{ github.event.pull_request.number || github.run_id }}
@@ -14,7 +15,27 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Classify changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.scope.outputs.mode }}
+      inputs: ${{ steps.scope.outputs.inputs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: scope
+        name: Classify changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: bash "$GITHUB_WORKSPACE/.github/ci-scope.sh"
+
   build:
+    needs: changes
+    if: needs.changes.outputs.mode == 'full'
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -37,8 +58,15 @@ jobs:
 
   documentation:
     name: Documentation
+    needs: changes
+    if: needs.changes.outputs.mode == 'full' || needs.changes.outputs.mode == 'site'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      INPUTS: ${{ needs.changes.outputs.inputs }}
+      PAGES_BASE_URL: https://transductive.github.io/presence/
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -46,11 +74,35 @@ jobs:
       - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
           version: 2026.11.6
+          install: ${{ needs.changes.outputs.mode == 'full' }}
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        if: needs.changes.outputs.mode == 'full'
       - name: Verify guides, all API references, and core playground assets
-        run: mise run site:check
+        if: needs.changes.outputs.mode == 'full'
+        run: |
+          mise run site:check -- "-PsiteBaseUrl=$PAGES_BASE_URL"
+          python3 .github/site-assets.py pack "$INPUTS"
+      - name: Render the site with the verified Java assets for these inputs
+        if: needs.changes.outputs.mode == 'site'
+        run: |
+          mkdir -p build
+          mise exec zola@0.23.6 -- zola --root site build --base-url "$PAGES_BASE_URL" --output-dir "$GITHUB_WORKSPACE/build/site"
+          bundle="java-$INPUTS.zip"
+          if ! curl --fail --silent --show-error --retry 2 "$PAGES_BASE_URL$bundle" -o "build/site/$bundle"; then
+            echo "::error::Missing matching Java assets. Run Build manually on main to refresh the published site."
+            exit 1
+          fi
+          python3 .github/site-assets.py restore "$INPUTS"
+      - name: Upload the checked site
+        if: github.repository == 'Transductive/presence' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: build/site
+          retention-days: 1
 
   flink-integration:
+    needs: changes
+    if: needs.changes.outputs.mode == 'full'
     name: Flink ${{ matrix.flink }} / Java 21
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -83,17 +135,44 @@ jobs:
 
   build-checks:
     name: Build checks
-    needs: [build, documentation, flink-integration]
+    needs: [changes, build, documentation, flink-integration]
     if: always()
     permissions: {}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Require all platforms, documentation and Flink versions
+      - name: Verify the selected checks
         env:
+          CLASSIFIED: ${{ needs.changes.result }}
+          MODE: ${{ needs.changes.outputs.mode }}
           PLATFORMS: ${{ needs.build.result }}
           DOCS: ${{ needs.documentation.result }}
           FLINK: ${{ needs.flink-integration.result }}
         run: |
-          echo "platforms=$PLATFORMS documentation=$DOCS flink=$FLINK"
-          [[ "$PLATFORMS" == success && "$DOCS" == success && "$FLINK" == success ]]
+          echo "mode=$MODE platforms=$PLATFORMS documentation=$DOCS flink=$FLINK"
+          [[ "$CLASSIFIED" == success ]]
+          case "$MODE:$PLATFORMS:$DOCS:$FLINK" in
+            full:success:success:success|site:skipped:success:skipped|docs:skipped:skipped:skipped) ;;
+            *) exit 1 ;;
+          esac
+
+  deploy:
+    needs: [build-checks, documentation]
+    if: >-
+      !cancelled() && needs.build-checks.result == 'success' && needs.documentation.result == 'success' &&
+      github.repository == 'Transductive/presence' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
