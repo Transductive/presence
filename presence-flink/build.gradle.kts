@@ -78,7 +78,7 @@ dependencies {
     add(smoke.runtimeOnlyConfigurationName, "io.opentelemetry:opentelemetry-sdk:1.69.1")
     add(smoke.runtimeOnlyConfigurationName, "io.opentelemetry:opentelemetry-exporter-otlp:1.69.1")
     add(smoke.runtimeOnlyConfigurationName, "io.opentelemetry:opentelemetry-semconv:1.30.1-alpha")
-    add(smoke.runtimeOnlyConfigurationName, "org.slf4j:slf4j-simple:1.7.36")
+    add(smoke.runtimeOnlyConfigurationName, "org.slf4j:slf4j-simple:2.0.20")
 }
 val smokeUnitTests = tasks.register<Test>("smokeTest") {
     description = "Verify Flink smoke configuration and workload semantics without Docker or a running cluster."
