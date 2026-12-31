@@ -2,7 +2,13 @@ name: Build
 
 on:
   push:
+    branches: [main]
+    tags: ['**']
   pull_request:
+
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -17,6 +23,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           version: 2026.11.6
@@ -32,7 +40,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           version: 2026.11.6
       - name: Verify guides, all API references, and core playground assets
@@ -48,8 +58,39 @@ jobs:
         flink: ['2.0.0', '2.3.0']
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           version: 2026.11.6
       - name: Verify the keyed integration against this Flink version
-        run: mise run gradle -- :presence-flink:build :presence-flink:integrationTest -PflinkVersion=${{ matrix.flink }}
+        shell: bash
+        env:
+          FLINK_VERSION: ${{ matrix.flink }}
+        run: |
+          verify=(mise run gradle -- :presence-flink:build :presence-flink:integrationTest "-PflinkVersion=$FLINK_VERSION")
+          log="$RUNNER_TEMP/flink-build.log"
+          if ! "${verify[@]}" 2>&1 | tee "$log"; then
+            grep -Fq "Could not GET 'https://repo.maven.apache.org/maven2/" "$log" || exit 1
+            grep -Fq 'Received status code 429' "$log" || exit 1
+            echo 'Maven Central rate limited dependency resolution. Retrying once in 30 seconds.'
+            sleep 30
+            "${verify[@]}"
+          fi
+
+  build-checks:
+    name: Build checks
+    needs: [build, documentation, flink-integration]
+    if: always()
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require all platforms, documentation and Flink versions
+        env:
+          PLATFORMS: ${{ needs.build.result }}
+          DOCS: ${{ needs.documentation.result }}
+          FLINK: ${{ needs.flink-integration.result }}
+        run: |
+          echo "platforms=$PLATFORMS documentation=$DOCS flink=$FLINK"
+          [[ "$PLATFORMS" == success && "$DOCS" == success && "$FLINK" == success ]]
