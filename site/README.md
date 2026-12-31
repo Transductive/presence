@@ -1,6 +1,6 @@
 # Presence Website
 
-Zola 0.23.6 + DevLab 0.9.0, with Transductive's Theory Meets the Machine editorial system.
+Zola 0.23.6 + DevLab 0.9.0, with the typography, layout and light and dark palettes used by Basis and Origin.
 
 From the repository root:
 
@@ -154,8 +154,11 @@ Keep all Presence changes outside that directory. On an upgrade, replace the
 runtime tree, preserve notices, review our small overrides, and rerun site checks
 plus desktop/mobile search and navigation checks.
 
-Fonts are original Google Fonts TTFs (Bodoni Moda variable, Anton Regular, IBM
-Plex Mono Regular/Bold), with their SIL OFL notices beside them. The Figma system
-source is file `WwZrc3AhM6w4AadlDkw2CO`, board `5:212` (Editorial System v0.1).
-No temporary Figma URLs, remote fonts, analytics, or private benchmark results
-are used at runtime.
+The local DM Sans and IBM Plex Mono WOFF2 files and SIL OFL notices come from
+the Basis site. `static/transductive.css` supplies fonts and colors to the guides,
+playground and all three Javadoc references. The site uses no analytics or remote fonts.
+
+The homepage diagram uses example probe positions from `BloomFilter.forStrings(5, 0.05)`.
+It shows a hit, a miss and a false positive without starting a Java runtime.
+If the default hashing strategy changes, check the positions in `static/lookup.js`
+against the Java library.

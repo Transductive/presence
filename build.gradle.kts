@@ -196,7 +196,7 @@ val siteBuild = tasks.register<Sync>("siteBuild") {
             filesMatching("stylesheet.css") {
                 filter { line: String ->
                     if (line.trim() == "@import url('resources/fonts/dejavu.css');")
-                        "/* Use the Javadoc system font fallback. */" else line
+                        "@import url('../api-theme.css');" else line
                 }
             }
         }

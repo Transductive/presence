@@ -1,6 +1,6 @@
 base_url = "https://transductive.github.io/presence/"
 title = "Presence"
-description = "Membership checks, in plain Java. A library by Transductive."
+description = "Fixed and scalable Bloom filters for Java 21, by Transductive."
 author = "Transductive"
 theme = "devlab-theme"
 default_language = "en"
@@ -19,7 +19,7 @@ insert_anchor_links = "right"
 
 [markdown.highlighting]
 light_theme = "github-light"
-dark_theme = "github-light"
+dark_theme = "github-dark"
 
 [extra.devlab.brand]
 logo_text = "Presence"
@@ -29,6 +29,7 @@ footer_text = "Transductive"
 [extra.devlab.navigation]
 links = [
     { name = "Guides", collection = "manual" },
+    { name = "Playground", path = "/playground/" },
     { name = "Performance", path = "/docs/performance/" },
     { name = "API", path = "/api/index.html" },
     { name = "GitHub", path = "https://github.com/Transductive/presence" },
@@ -47,14 +48,15 @@ edit_url = "https://github.com/Transductive/presence/edit/main/site/content/"
 report_url = "https://github.com/Transductive/presence/issues/new"
 
 [extra.devlab.appearance]
-default_mode = "light"
+default_mode = "system"
 show_toggle = false
 
 [extra.devlab.footer]
 show = true
-note = "Theory Meets The Machine."
+note = ""
 show_link_names = true
 links = [
+    { name = "MIT License", path = "https://github.com/Transductive/presence/blob/main/LICENSE" },
     { name = "Source", path = "https://github.com/Transductive/presence" },
     { name = "Colophon", path = "/docs/colophon/" },
 ]
