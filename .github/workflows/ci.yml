@@ -40,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -49,19 +49,16 @@ jobs:
       - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
           version: 2026.11.6
-      - name: Lint GitHub Actions workflows
-        if: matrix.os == 'ubuntu-latest'
-        run: mise run ci:lint
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Build all libraries and run unit tests
         run: mise run ci
 
-  documentation:
-    name: Documentation
+  linux:
+    name: ${{ needs.changes.outputs.mode == 'site' && 'Documentation' || 'Linux build, docs and Flink' }}
     needs: changes
     if: needs.changes.outputs.mode == 'full' || needs.changes.outputs.mode == 'site'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     permissions:
       contents: read
     env:
@@ -77,11 +74,18 @@ jobs:
           install: ${{ needs.changes.outputs.mode == 'full' }}
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         if: needs.changes.outputs.mode == 'full'
-      - name: Verify guides, all API references, and core playground assets
+      - name: Lint GitHub Actions workflows
         if: needs.changes.outputs.mode == 'full'
-        run: |
-          mise run site:check -- "-PsiteBaseUrl=$PAGES_BASE_URL"
-          python3 .github/site-assets.py pack "$INPUTS"
+        run: mise run ci:lint
+      - name: Clean build, site checks and Flink 2.0.0 unit and integration tests
+        if: needs.changes.outputs.mode == 'full'
+        run: bash .github/verify-gradle.sh clean build siteCheck :presence-flink:integrationTest "-PsiteBaseUrl=$PAGES_BASE_URL"
+      - name: Test the same libraries with Flink 2.3.0
+        if: needs.changes.outputs.mode == 'full'
+        run: bash .github/verify-gradle.sh :presence-flink:test :presence-flink:integrationTest -PflinkVersion=2.3.0
+      - name: Package the checked API and playground assets
+        if: needs.changes.outputs.mode == 'full'
+        run: python3 .github/site-assets.py pack "$INPUTS"
       - name: Render the site with the verified Java assets for these inputs
         if: needs.changes.outputs.mode == 'site'
         run: |
@@ -94,48 +98,15 @@ jobs:
           fi
           python3 .github/site-assets.py restore "$INPUTS"
       - name: Upload the checked site
-        if: github.repository == 'Transductive/presence' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: env.ACT != 'true' && github.repository == 'Transductive/presence' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: build/site
           retention-days: 1
 
-  flink-integration:
-    needs: changes
-    if: needs.changes.outputs.mode == 'full'
-    name: Flink ${{ matrix.flink }} / Java 21
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        flink: ['2.0.0', '2.3.0']
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
-        with:
-          version: 2026.11.6
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - name: Verify the keyed integration against this Flink version
-        shell: bash
-        env:
-          FLINK_VERSION: ${{ matrix.flink }}
-        run: |
-          verify=(mise run gradle -- :presence-flink:build :presence-flink:integrationTest "-PflinkVersion=$FLINK_VERSION")
-          log="$RUNNER_TEMP/flink-build.log"
-          if ! "${verify[@]}" 2>&1 | tee "$log"; then
-            grep -Fq "Could not GET 'https://repo.maven.apache.org/maven2/" "$log" || exit 1
-            grep -Fq 'Received status code 429' "$log" || exit 1
-            echo 'Maven Central rate limited dependency resolution. Retrying once in 30 seconds.'
-            sleep 30
-            "${verify[@]}"
-          fi
-
   build-checks:
     name: Build checks
-    needs: [changes, build, documentation, flink-integration]
+    needs: [changes, build, linux]
     if: always()
     permissions: {}
     runs-on: ubuntu-latest
@@ -146,20 +117,19 @@ jobs:
           CLASSIFIED: ${{ needs.changes.result }}
           MODE: ${{ needs.changes.outputs.mode }}
           PLATFORMS: ${{ needs.build.result }}
-          DOCS: ${{ needs.documentation.result }}
-          FLINK: ${{ needs.flink-integration.result }}
+          LINUX: ${{ needs.linux.result }}
         run: |
-          echo "mode=$MODE platforms=$PLATFORMS documentation=$DOCS flink=$FLINK"
+          echo "mode=$MODE platforms=$PLATFORMS linux=$LINUX"
           [[ "$CLASSIFIED" == success ]]
-          case "$MODE:$PLATFORMS:$DOCS:$FLINK" in
-            full:success:success:success|site:skipped:success:skipped|docs:skipped:skipped:skipped) ;;
+          case "$MODE:$PLATFORMS:$LINUX" in
+            full:success:success|site:skipped:success|docs:skipped:skipped) ;;
             *) exit 1 ;;
           esac
 
   deploy:
-    needs: [build-checks, documentation]
+    needs: [build-checks, linux]
     if: >-
-      !cancelled() && needs.build-checks.result == 'success' && needs.documentation.result == 'success' &&
+      !cancelled() && needs.build-checks.result == 'success' && needs.linux.result == 'success' &&
       github.repository == 'Transductive/presence' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     concurrency:
       group: github-pages

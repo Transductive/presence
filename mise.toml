@@ -56,9 +56,9 @@ description = "Run the Ubuntu CI job with act (requires Docker running Linux con
 depends = ["ci:lint"]
 tools = { "aqua:nektos/act" = "0.2.97" }
 raw = true
-# Restrict execution to the build workflow and one matrix entry; Pages stays on GitHub.
+# Select only the Linux checks. Pages uploads stay on GitHub.
 # amd64 matches the hosted Ubuntu job, including on Apple Silicon via emulation.
-run = "act push --workflows .github/workflows/ci.yml --job build --matrix os:ubuntu-latest --platform ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-26.04 --container-architecture linux/amd64"
+run = "act push --workflows .github/workflows/ci.yml --job linux --platform ubuntu-latest=ghcr.io/catthehacker/ubuntu:act-26.04 --container-architecture linux/amd64"
 
 [tasks.gradle]
 description = "Run any Gradle command (mise run gradle -- dependencies)"
