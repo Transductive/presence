@@ -203,8 +203,8 @@ var sha = BloomFilter.forStrings(10_000, 0.01, HashingStrategy.SHA_256);
 
 ### Documentation Website
 
-The website uses **Zola + DevLab**, styled with Transductive's *Theory Meets the
-Machine* editorial system. It combines Markdown guides, local browser search,
+The website uses **Zola + DevLab** with the typography and colors of Basis and
+Origin. It combines Markdown guides, local browser search,
 and an API reference generated from Java source comments.
 
 ```sh
