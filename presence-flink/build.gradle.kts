@@ -22,7 +22,7 @@ dependencies {
     testImplementation("org.apache.flink:flink-test-utils:$flinkVersion")
     testImplementation("org.apache.flink:flink-statebackend-rocksdb:$flinkVersion")
     // Log4j's published class annotations must be present under -Xlint:all -Werror.
-    testCompileOnly("biz.aQute.bnd:biz.aQute.bnd.annotation:7.0.0")
+    testCompileOnly("biz.aQute.bnd:biz.aQute.bnd.annotation:7.5.0")
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.launcher)
@@ -75,10 +75,10 @@ dependencies {
     add(smoke.runtimeOnlyConfigurationName, "org.apache.flink:flink-statebackend-rocksdb:$flinkApiVersion")
     // Flink 2.0's reporter POM marks its OTel dependencies optional. Match its SDK;
     // it uses internal SDK APIs, so the standalone adapter's newer SDK is unsuitable.
-    add(smoke.runtimeOnlyConfigurationName, "io.opentelemetry:opentelemetry-sdk:1.30.0")
-    add(smoke.runtimeOnlyConfigurationName, "io.opentelemetry:opentelemetry-exporter-otlp:1.30.0")
-    add(smoke.runtimeOnlyConfigurationName, "io.opentelemetry:opentelemetry-semconv:1.30.0-alpha")
-    add(smoke.runtimeOnlyConfigurationName, "org.slf4j:slf4j-simple:1.7.36")
+    add(smoke.runtimeOnlyConfigurationName, "io.opentelemetry:opentelemetry-sdk:1.69.1")
+    add(smoke.runtimeOnlyConfigurationName, "io.opentelemetry:opentelemetry-exporter-otlp:1.69.1")
+    add(smoke.runtimeOnlyConfigurationName, "io.opentelemetry:opentelemetry-semconv:1.30.1-alpha")
+    add(smoke.runtimeOnlyConfigurationName, "org.slf4j:slf4j-simple:2.0.20")
 }
 val smokeUnitTests = tasks.register<Test>("smokeTest") {
     description = "Verify Flink smoke configuration and workload semantics without Docker or a running cluster."
