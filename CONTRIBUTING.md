@@ -3,6 +3,17 @@
 Thanks for helping build Presence at Transductive. Bug reports, API feedback,
 tests, and new membership structures all help move the project forward.
 
+## Pull Requests
+
+Open a pull request against `main` for every change. Direct pushes are blocked.
+Resolve review conversations and keep your branch current. The `Build checks`
+job requires all three platforms, documentation and both Flink versions to pass.
+[@MarquisC](https://github.com/MarquisC) reviews changes as the code owner.
+Only @MarquisC can override review or CI requirements on a pull request.
+Merges use squash.
+
+Report vulnerabilities through the [private reporting process](SECURITY.md).
+
 ## Build and Test
 
 Use the JDK pinned in `mise.toml` and the committed Gradle wrapper. Follow the
