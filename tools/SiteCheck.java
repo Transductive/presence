@@ -34,6 +34,8 @@ class SiteCheck {
             while (links.find()) {
                 String value = links.group(1).replace("&amp;", "&");
                 if (value.isBlank() || value.startsWith("data:") || value.startsWith("javascript:")) continue;
+                // Only the explicit directory link is external to Presence on this shared host.
+                if (value.equals("https://transductive.github.io/") && links.group().startsWith("href")) continue;
                 URI target;
                 try { target = document.resolve(value); }
                 catch (IllegalArgumentException e) { errors.add(page + ": invalid URL " + value); continue; }
