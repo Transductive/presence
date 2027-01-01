@@ -1,16 +1,15 @@
 # Presence
 
-Presence implements Bloom filters in Java 21. A filter answers a membership
-question using less information than the original set. A negative result rules
-out a value. A positive result still needs an exact lookup if a false match
-would matter.
+Presence is a Java 21 library of fixed-size and scalable Bloom filters.
+Applications use a filter to avoid a database query or network request
+when a value is definitely absent from a set.
 
 ## Checking an Account ID
 
-Suppose a service keeps a filter of all known account IDs. A miss can save a
-database query. A match means the service should check the account record.
-This works only if every account was added with the same encoding used for
-lookups.
+Suppose a service adds every account ID to a filter. If the filter returns
+`false`, the service can skip the lookup. A `true` result means the ID may
+exist, so the service checks the account record. Inserts and lookups must
+use the same encoding.
 
 ```java
 import io.transductive.presence.bloom.BloomFilter;
