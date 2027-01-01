@@ -1,8 +1,14 @@
 # Presence
 
-Presence is a Java 21 library of fixed-size and scalable Bloom filters.
-Applications use a filter to avoid a database query or network request
-when a value is definitely absent from a set.
+With Presence, we study when a probabilistic membership check can save a
+database query or a network request. The benefit depends on how often
+values are absent, how much memory the filter uses and what it costs to
+verify a possible match.
+
+The Java 21 library implements fixed-size and scalable Bloom filters.
+Our [benchmarks](docs/benchmarking.md) compare two ways to check a key.
+One looks it up directly. The other checks a filter first and verifies
+every possible match, including false positives.
 
 ## Checking an Account ID
 
@@ -37,4 +43,4 @@ records operations and memory use.
    [run a Java example](https://transductive.github.io/presence/playground/).
 3. [Interpret the benchmarks](docs/benchmarking.md), including the cost of verifying matches.
 
-[Documentation](https://transductive.github.io/presence/docs/) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE) · [Notices](NOTICE)
+[Transductive OSS](https://transductive.github.io/) · [Documentation](https://transductive.github.io/presence/docs/) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE) · [Notices](NOTICE)
