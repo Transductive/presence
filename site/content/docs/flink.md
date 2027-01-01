@@ -512,8 +512,11 @@ No tests were skipped.
 | 2.0 | 2.0.0, 2.0.1, 2.0.2 | 2.0.0 |
 | 2.1 | 2.1.0, 2.1.1, 2.1.2, 2.1.3 | — |
 | 2.2 | 2.2.0, 2.2.1, 2.2.2 | — |
-| 2.3 | 2.3.0, 2.3.1 | 2.3.0 |
-| 2.4 | 2.4.0 | — |
+| 2.3 | 2.3.0, 2.3.1 | — |
+| 2.4 | 2.4.0 | 2.4.0 |
+
+Routine code changes exercise 2.0.0 and 2.4.0. Pushing a release tag runs
+both test suites on all 13 versions listed above in the same Linux job.
 
 The adapter compiles against Flink 2.0.0. The `flinkVersion` property selects the
 test runtime. To check one release, run both suites from the repository root
