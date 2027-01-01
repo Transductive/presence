@@ -1,7 +1,7 @@
 # Contributing to Presence
 
-Thanks for helping build Presence at Transductive. Bug reports, API feedback,
-tests, and new membership structures all help move the project forward.
+For a bug report, include the input encoding, filter size and expected result.
+Use synthetic values and describe the workload when reporting performance.
 
 ## Pull Requests
 
@@ -15,11 +15,35 @@ Merges use squash.
 
 Report vulnerabilities through the [private reporting process](SECURITY.md).
 
+## Set Up Your Tools
+
+Install [mise-en-place](https://mise.jdx.dev/installing-mise.html) for your platform.
+
+| Platform | Install |
+| --- | --- |
+| Windows PowerShell | `winget install --id jdx.mise --exact` |
+| macOS with Homebrew | `brew install mise` |
+| Linux | Use your package manager via the [mise installation guide](https://mise.jdx.dev/installing-mise.html). |
+
+Open a fresh terminal, clone the repository, and install the pinned tools. Review `mise.toml` before trusting the checkout.
+
+```sh
+git clone https://github.com/Transductive/presence.git
+cd presence
+mise trust
+mise install
+mise tasks ls
+```
+
+The repository pins Temurin 21 through `mise.toml` and Gradle through its wrapper.
+Developer commands also live in `mise.toml`, separate from Gradle's build
+definition. [Mise tasks](https://mise.jdx.dev/tasks/) supply the JDK and
+`JAVA_HOME` automatically on Windows, macOS, and Linux, without requiring shell
+activation.
+
 ## Build and Test
 
-Use the JDK pinned in `mise.toml` and the committed Gradle wrapper. Follow the
-setup instructions in the [project guide](docs/project-guide.md#set-up-your-tools), then run the
-same clean build as CI on Windows, macOS, or Linux:
+Run the clean build from the repository root on Windows, macOS or Linux.
 
 ```sh
 mise run ci
@@ -35,7 +59,7 @@ When changing GitHub Actions workflows, run `mise run ci:lint`. If you have
 Docker running Linux containers, `mise run ci:local` also runs the Ubuntu CI job
 against your working tree. Mise installs the pinned tooling on demand; Docker
 is optional for other development. See the
-[local CI guide](docs/project-guide.md#test-workflow-changes-locally) for setup and limitations.
+[local CI guide](docs/tasks.md#test-workflow-changes-locally) for setup and limitations.
 
 To run one test method or pass another Gradle option:
 
@@ -104,6 +128,10 @@ configuration.
 For a pull request, describe the behavior changed and include the build/test
 results. Changes to byte encoding, hashing, or sizing need particular care:
 insertion and lookup must always agree, and sizing targets are approximate.
+
+The [developer command reference](docs/tasks.md) covers individual tasks, reports
+and local workflow tests. See [the library guide](docs/project-guide.md#get-started)
+for publishing a snapshot to Maven Local.
 
 ## IntelliJ IDEA
 
