@@ -37,18 +37,17 @@ The first run downloads the runner image, actions, and build tools. Docker is
 optional for everyday library development and workflow linting.
 Unlike `--list`, act's `--dryrun` also needs a Docker connection.
 
-The local runner lints first, then runs the Ubuntu matrix entry of the build
-workflow against your working tree, compiling and packaging all three libraries and
-running their unit tests. The separate Flink compatibility job can be exercised
-with `mise run flink:integration`. Benchmark compilation, fixture tests, and timed runs
-are excluded from regular builds and CI; `mise run benchmark:check` runs the
-fixture checks manually. A separate documentation CI job verifies guides, all three
-API references, and core playground assets on pull requests. The Pages workflow
-rechecks the same site before deployment from `main`.
-Its Ubuntu 26.04 amd64 image uses emulation on Apple Silicon. GitHub still checks
-the Windows and macOS jobs and performs Pages deployment. Local containers are
-an approximation of hosted runners; act does not reproduce GitHub's permissions,
-OIDC, or deployment environments. See the [act documentation](https://nektosact.com/).
+The local runner lints first, then runs the Linux job against your working tree.
+For code changes, that job builds all three libraries, verifies the documentation
+and runs the Flink adapter tests on 2.0.0 and 2.3.0. See
+[Tested Flink Versions](@/docs/flink.md#tested-flink-versions) for the broader
+compatibility results and how to test a specific runtime. Run
+`mise run benchmark:check` separately to verify benchmark fixtures.
+
+The local runner's Ubuntu 26.04 amd64 image uses emulation on Apple Silicon.
+GitHub runs the Windows and macOS jobs and deploys the site. Local containers
+approximate hosted runners. See the [act documentation](https://nektosact.com/)
+for limitations around permissions, OIDC, and deployment environments.
 
 The build does not need repository secrets. For GitHub API rate limits, use
 `mise run ci:local -- --secret GITHUB_TOKEN` and enter a token at the prompt.
