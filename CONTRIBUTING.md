@@ -143,11 +143,24 @@ for publishing a snapshot to Maven Local.
 5. In **Settings → Build, Execution, Deployment → Build Tools → Gradle**, use the
    Gradle wrapper, choose that JDK as **Gradle JVM**, and choose **Gradle** for
    running tests. Reload the Gradle project.
-6. Open `BloomFilterTest` under `presence/src/test/java` and use the gutter controls to
-   run or debug the class or an individual test.
 
-An IDE launched from the desktop may not inherit mise's shell environment;
-selecting the JDK explicitly handles that. Any installed JDK 21 also works.
+An IDE launched from the desktop may not inherit the mise environment.
+Select that JDK explicitly, or use another JDK 21 installation.
+
+### Debug a Membership Check
+
+1. In [BloomFilter.java](presence/src/main/java/io/transductive/presence/bloom/BloomFilter.java),
+   break on `bind(value);` inside `mightContain`. The same call also appears
+   in `put`.
+2. In [BloomFilterTest.java](presence/src/test/java/io/transductive/presence/bloom/BloomFilterTest.java),
+   choose **Debug** in the gutter beside `emptyFilterReportsAbsence`.
+3. Inspect `value` at the first stop. It is `"presence"`. Step through the
+   bit check to see why an empty filter returns `false`. Resume to hit the
+   same breakpoint with the empty string.
+
+The [Gradle test runner](https://www.jetbrains.com/help/idea/work-with-tests-in-gradle.html)
+uses the project wrapper. The terminal equivalent from the repository root is
+`mise run test -- --tests 'io.transductive.presence.bloom.BloomFilterTest.emptyFilterReportsAbsence'`.
 
 ## Toolchain Updates
 
