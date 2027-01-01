@@ -80,11 +80,16 @@ and `io.transductive:presence-flink`; the optional telemetry module publishes as
 `io.transductive:presence-otel`. Do not give the coordinator the core module's
 name: dependency resolution can otherwise select the disabled root JAR.
 
-The Linux job runs `clean build siteCheck :presence-flink:integrationTest` in one
-Gradle invocation with the default Flink version. It then runs the Flink unit
-and integration tests with `-PflinkVersion=2.3.0` in the same workspace so
-Gradle can reuse the libraries compiled against the API floor. The site check
-verifies guides, all three API references and the core-only playground.
+The Linux job runs `clean build siteCheck :presence-flink:integrationTest` with
+Flink 2.0.0, then repeats the adapter tests on 2.4.0 using the same compiled
+libraries. Every tag push also tests the 11 intermediate releases. Check the
+job summary for individual results. A failed runtime fails the build.
+
+When adding a Flink release, update the runtime list in
+[the build workflow](.github/workflows/ci.yml) and the tested versions in
+the adapter README and public guide. Keep the compile baseline at 2.0.0.
+
+The site check verifies guides, all three API references and the core-only playground.
 Pages publishes that same checked site from `main`.
 The site includes a ZIP of its public Javadoc and playground JARs keyed by
 their tracked inputs. Site-only changes run Zola and reuse the matching ZIP.

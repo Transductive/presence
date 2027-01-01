@@ -39,9 +39,9 @@ Unlike `--list`, act's `--dryrun` also needs a Docker connection.
 
 The local runner lints first, then runs the Linux job against your working tree.
 For code changes, that job builds all three libraries, verifies the documentation
-and runs the Flink adapter tests on 2.0.0 and 2.3.0. See
-[Tested Flink Versions](@/docs/flink.md#tested-flink-versions) for the broader
-compatibility results and how to test a specific runtime. Run
+and runs the Flink adapter tests on 2.0.0 and 2.4.0. Tag pushes run the
+full set of [tested Flink versions](@/docs/flink.md#tested-flink-versions)
+on the same Linux runner. Run
 `mise run benchmark:check` separately to verify benchmark fixtures.
 
 The local runner's Ubuntu 26.04 amd64 image uses emulation on Apple Silicon.
