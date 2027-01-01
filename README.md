@@ -1,21 +1,18 @@
 # Presence
 
-With Presence, we study when a probabilistic membership check can save a
-database query or a network request. The benefit depends on how often
-values are absent, how much memory the filter uses and what it costs to
-verify a possible match.
+Presence explores the use of probabilistic data structures in distributed
+data engineering. We study how approximate membership can reduce the
+compute and storage costs of maintaining and querying state.
 
 The Java 21 library implements fixed-size and scalable Bloom filters.
-Our [benchmarks](docs/benchmarking.md) compare two ways to check a key.
-One looks it up directly. The other checks a filter first and verifies
-every possible match, including false positives.
+Both let a pipeline rule out absent keys before querying a backing store.
 
 ## Checking an Account ID
 
-Suppose a service adds every account ID to a filter. If the filter returns
-`false`, the service can skip the lookup. A `true` result means the ID may
-exist, so the service checks the account record. Inserts and lookups must
-use the same encoding.
+Suppose a service adds every account ID in a database snapshot to a filter.
+Using the same encoding, it can now check IDs against that snapshot.
+If the filter returns `false`, the ID is absent. A `true` result means the
+ID may exist, so the service checks the account record.
 
 ```java
 import io.transductive.presence.bloom.BloomFilter;
@@ -24,6 +21,17 @@ var accounts = BloomFilter.forStrings(10_000, 0.01);
 accounts.put("acct-42");
 boolean needsLookup = accounts.mightContain("acct-42"); // true
 ```
+
+## How Much Can We Prune?
+
+Suppose 900 of 1,000 incoming IDs are absent. If the filter returns a false
+positive for 1% of those 900, the service can skip 891 lookups. It checks
+the 100 existing IDs and the 9 false positives.
+
+An upsert still needs to insert new accounts. The savings come from
+skipping the search for an existing record. Our
+[benchmarks](docs/benchmarking.md#exact-answers-with-a-bloom-prefilter)
+measure when those savings outweigh the cost of checking every ID.
 
 ## Choosing a Filter
 
