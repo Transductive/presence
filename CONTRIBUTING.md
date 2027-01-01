@@ -65,8 +65,10 @@ the Flink smoke checks configuration and workload semantics without starting a c
 The root coordinates all modules and the website; shared Java packaging rules
 live in `gradle/library-conventions.gradle.kts`. Use `mise run build:all` for all
 libraries, `mise run flink:test` for Flink adapter tests, and `mise run flink:integration`
-for the local parallel Flink job. CI runs all libraries' unit tests and a separate
-Flink compatibility job. Integration tests do not require Docker, Kafka, or S3.
+for the local parallel Flink job. See
+[Tested Flink Versions](presence-flink/README.md#tested-flink-versions)
+for the full compatibility results and commands to test another runtime.
+Integration tests do not require Docker, Kafka, or S3.
 RocksDB JNI recovery cases run on Linux; Windows and macOS skip those native cases
 and verify recovery with Flink's managed heap backend. Use local `act` to exercise
 Linux RocksDB from another OS. The integration suite includes a deliberate job
@@ -138,9 +140,8 @@ report templates. Edit the authored source; generated HTML stays ignored.
 
 Benchmark sources are in `presence/src/benchmark/java`, with fixture checks in
 `presence/src/benchmarkTest/java`. Run `mise run benchmark:check` explicitly to compile
-the harness and verify its fixtures. Regular builds and CI only package the
-libraries and run unit tests, with a separate Flink integration job. Benchmarks remain manual until a dedicated
-comment-triggered workflow is added. See [Benchmarking](docs/benchmarking.md)
+the harness and verify its fixtures. Benchmarks run manually, outside the
+regular build and Flink integration tests. See [Benchmarking](docs/benchmarking.md)
 before changing workloads.
 
 The optional adapter has its own harness in `presence-otel/src/benchmark` and

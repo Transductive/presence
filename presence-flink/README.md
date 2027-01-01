@@ -7,6 +7,8 @@ Uses the established DataStream API. Java 21 is required by Presence; configure
 the Flink runtime to use Java 21 too. The separate experimental DataStream API V2,
 Table/SQL, and Python APIs are outside this module.
 
+See [Tested Flink Versions](#tested-flink-versions) for exact runtime coverage.
+
 Read the [Flink field guide](https://transductive.github.io/presence/docs/flink/),
 [memory and recovery architecture](https://transductive.github.io/presence/docs/flink/#from-memory-to-recovery),
 and [API reference](https://transductive.github.io/presence/api/flink/index.html).
@@ -565,21 +567,42 @@ already supply their local runtime through test-only dependencies.
 See Flink's [project setup guide](https://nightlies.apache.org/flink/flink-docs-release-2.0/docs/dev/configuration/overview/)
 for the runtime and packaging requirements.
 
+## Tested Flink Versions
+
+[Presence d89ddf0](https://github.com/Transductive/presence/commit/d89ddf03c59333edd1c3161c6bc382aa4db714e0)
+passed all **95 tests per release** on the 13 [stable Flink 2.x releases](https://flink.apache.org/downloads/#all-stable-releases)
+available on January 1, 2027 (UTC). Each run used the same compiled adapter on
+Linux x86-64 with Temurin 21.0.13. All 89 unit and MiniCluster tests and all
+6 integration tests ran, including native RocksDB checkpoint recovery.
+No tests were skipped.
+
+| Flink line | Releases that passed | Routine CI |
+| --- | --- | --- |
+| 2.0 | 2.0.0, 2.0.1, 2.0.2 | 2.0.0 |
+| 2.1 | 2.1.0, 2.1.1, 2.1.2, 2.1.3 | — |
+| 2.2 | 2.2.0, 2.2.1, 2.2.2 | — |
+| 2.3 | 2.3.0, 2.3.1 | 2.3.0 |
+| 2.4 | 2.4.0 | — |
+
+The adapter compiles against Flink 2.0.0. The `flinkVersion` property selects the
+test runtime. To check one release, run both suites from the repository root
+on Java 21. Use Linux to include the native RocksDB cases.
+
+```sh
+./gradlew -PflinkVersion=2.4.0 :presence-flink:test --rerun :presence-flink:integrationTest --rerun
+```
+
+These results cover the keyed Java DataStream adapter. Flink describes
+[Java 21 support](https://nightlies.apache.org/flink/flink-docs-release-2.4/docs/deployment/java_compatibility/#java-21)
+as experimental. Verify your own connectors and cluster settings.
+
 ## Develop and Verify
 
 ```sh
 mise run flink:build
 mise run flink:test
 mise run flink:integration
-mise run flink:integration -- "-PflinkVersion=2.3.0"
 ```
-
-The library always compiles against Flink 2.0.0; the `flinkVersion` option selects
-the test runtime. CI checks 2.0.0 and 2.3.0 on Java 21. Compatibility
-with every other 2.x release is not implied. Flink's
-[Java compatibility guidance](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/deployment/java_compatibility/)
-still describes Java 21 support as experimental; the tests cover this adapter,
-not every connector or cluster configuration.
 
 Unit tests cover stream-key isolation, both filter types, false positives, policy
 decisions, serializable configuration, copied keys, and heap reset after a

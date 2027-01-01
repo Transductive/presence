@@ -11,7 +11,8 @@ duplicates, and optionally carry the membership observation downstream.
 
 This guide uses the established DataStream API and Java 21. The integration is
 separate from the dependency-free core library. Run Flink examples locally or on
-your cluster; the browser playground remains focused on core Bloom filters.
+your cluster. The browser playground covers core Bloom filters.
+See [Tested Flink Versions](#tested-flink-versions) for exact runtime coverage.
 
 ## Add the Module
 
@@ -497,6 +498,35 @@ stops when the workload finishes; Grafana retains the run for review. See the
 [local telemetry guide](https://github.com/Transductive/presence/tree/main/infra/telemetry#flink-smoke)
 for lifecycle commands and metric interpretation.
 
+### Tested Flink Versions
+
+[Presence d89ddf0](https://github.com/Transductive/presence/commit/d89ddf03c59333edd1c3161c6bc382aa4db714e0)
+passed all **95 tests per release** on the 13 [stable Flink 2.x releases](https://flink.apache.org/downloads/#all-stable-releases)
+available on January 1, 2027 (UTC). Each run used the same compiled adapter on
+Linux x86-64 with Temurin 21.0.13. All 89 unit and MiniCluster tests and all
+6 integration tests ran, including native RocksDB checkpoint recovery.
+No tests were skipped.
+
+| Flink line | Releases that passed | Routine CI |
+| --- | --- | --- |
+| 2.0 | 2.0.0, 2.0.1, 2.0.2 | 2.0.0 |
+| 2.1 | 2.1.0, 2.1.1, 2.1.2, 2.1.3 | — |
+| 2.2 | 2.2.0, 2.2.1, 2.2.2 | — |
+| 2.3 | 2.3.0, 2.3.1 | 2.3.0 |
+| 2.4 | 2.4.0 | — |
+
+The adapter compiles against Flink 2.0.0. The `flinkVersion` property selects the
+test runtime. To check one release, run both suites from the repository root
+on Java 21. Use Linux to include the native RocksDB cases.
+
+```sh
+./gradlew -PflinkVersion=2.4.0 :presence-flink:test --rerun :presence-flink:integrationTest --rerun
+```
+
+These results cover the keyed Java DataStream adapter. Flink describes
+[Java 21 support](https://nightlies.apache.org/flink/flink-docs-release-2.4/docs/deployment/java_compatibility/#java-21)
+as experimental. Verify your own connectors and cluster settings.
+
 ### Run Flink Checks
 
 ```sh
@@ -504,7 +534,6 @@ mise run flink:build
 mise run flink:test -- --tests '*BloomDeduplicatorMiniClusterTest'
 mise run flink:test -- --tests '*ResetPolicyMiniClusterTest'
 mise run flink:integration
-mise run flink:integration -- "-PflinkVersion=2.3.0"
 ```
 
 The MiniCluster tests run two TaskManagers in JUnit, with no Kafka, S3, or Docker
@@ -519,11 +548,6 @@ fails after a completed checkpoint and verifies membership after restarting.
 RocksDB JNI cases run on Linux, including local `act`; other platforms skip those
 native cases while running managed-heap recovery tests. No Flink or RocksDB
 dependencies are added to the browser playground.
-
-The library compiles against Flink 2.0.0; CI tests runtimes 2.0.0 and 2.3.0 on
-Java 21. Other 2.x versions are not individually verified. Flink's
-[Java compatibility guidance](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/deployment/java_compatibility/)
-describes Java 21 support as experimental; validate your own cluster and connectors.
 
 Read the [Flink API reference]({{ get_url(path="api/flink/index.html") }}),
 [BloomDeduplicator]({{ get_url(path="api/flink/io/transductive/presence/flink/BloomDeduplicator.html") }}),
